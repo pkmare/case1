@@ -1,0 +1,1154 @@
+{
+	"info": {
+		"_postman_id": "2542110d-0e32-44e9-b467-c1e3d5eb09a5",
+		"name": "Continuous Quality with Postman",
+		"description": "## Quick Start\n\n1. **Fork the collection** - Click the **Run in Postman** button to fork the collection to your own workspace.\n    \n    [<img src=\"https://run.pstmn.io/button.svg\" alt=\"Run in Postman\">](https://app.getpostman.com/run-collection/16738531-985b2d7a-3406-490f-ba8a-08d912dbef0e?action=collection%2Ffork&collection-url=entityId%3D16738531-985b2d7a-3406-490f-ba8a-08d912dbef0e%26entityType%3Dcollection%26workspaceId%3D152199ce-48dd-4b46-b201-9e4fcb6f75db)\n    \n2. **Select the first folder** - Begin with the first folder labeled \"1. The Power of Libraries\", and expand the documentation from the context bar on the right. Instructions for each lesson will be in the documentation for each folder.\n    \n\n## Continuous Quality with Postman\n\n##### aired **September 22, 2021**\n\n[<img src=\"https://i.imgur.com/LGYJO19.png\">](https://www.youtube.com/watch?v=zrmQAgixMpU)\n\n**View the slides** [<b>here</b>](https://www.slideshare.net/GetPostman/continuous-quality-with-postman)**.**\n\nBy the end of this session, you'll learn about continuous quality principles as we walk through some advanced testing workflows and recommended practices for testing in Postman.\n\n✅ Extend the Postman sandbox with external libraries.  \n✅ Run tests locally using the Postman runner.  \n✅ Automate testing as part of your continuous integration (CI) pipeline using Newman, Postman’s command-line runner.  \n✅ Streamline regression testing cycles using Postman monitors.  \n✅ Perform snapshot testing using Postman mock servers.\n\n## Join the Postman Space Camp Series!\n\nPostman Space Camp is a a series of educational sessions. Each lesson is taught by your favorite Postmanauts. [Sign up to be notified about upcoming sessions](https://www.postman.com/events/postman-space-camp/).\n\n## Additional Resources\n\nFeeling stuck or want to dig deeper into specific topics? We've got you covered:\n\n- [<b>Intro to writing tests</b>](https://www.postman.com/postman/workspace/postman-team-collections/collection/1559645-13bd44c4-94ec-420a-8390-8ff44b60f14d?ctx=documentation) - A collection containing examples of tests that you can use to automate your testing process.\n    \n- [<b>Test examples in Postman</b>](https://www.postman.com/postman/workspace/test-examples-in-postman/) - A public workspace containing many more examples of crafting tests within Postman.\n    \n- [<b>Continuous testing with Postman</b>](https://youtu.be/sB2HHrezQOo) - A previously aired webinar covering other advanced testing workflows.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48916836",
+		"_collection_link": "https://pariya-l-krishna-3033095.postman.co/workspace/priya-lkrishna's-Workspace~1c8e3815-ab5c-4d64-865d-adb6babc35be/collection/48916836-2542110d-0e32-44e9-b467-c1e3d5eb09a5?action=share&source=collection_link&creator=48916836"
+	},
+	"item": [
+		{
+			"name": "1. The Power of Libraries",
+			"item": [
+				{
+					"name": "Chai ☕️",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Everything in the Tests pane is executed after the response has been returned.",
+									"// Tests can additionally be specified at Folder and Collection level.",
+									"",
+									"// Extract the film data out of the response.",
+									"// Note the [0] is required in this example because the endpoint technically returns a list.",
+									"var filmData = pm.response.json()[0];",
+									"",
+									"// Utilising Chai syntax: https://www.chaijs.com/api/",
+									"pm.test(\"The correct film is returned\", function () {",
+									"    pm.expect(filmData.title).to.eql(\"The Beach\");",
+									"});",
+									"",
+									"pm.test(\"Check multiple attributes in a single test\", function () {",
+									"    pm.expect(filmData.year).to.eql(2000);",
+									"    pm.expect(filmData.minutes).to.be.lessThan(120);",
+									"});",
+									"",
+									"pm.test(\"Check data types\", function () {",
+									"    pm.expect(filmData.year).to.be.a(\"number\");",
+									"});",
+									"",
+									"pm.test(\"Array check (ensure response only contains 1 movie)\", function () {",
+									"    pm.expect(pm.response.json().length).to.equal(1);",
+									"});",
+									"",
+									"pm.test(\"Confirm movie contains all expected keys\", function () {",
+									"    pm.expect(filmData).to.have.all.keys(\"actors\",\"category\",\"director\",\"genres\",",
+									"        \"id\",\"imdb\",\"language\",\"minutes\",\"rating\",\"stock\",\"title\",\"year\");",
+									"    pm.expect(filmData).to.not.have.any.keys(\"awards\",\"downloadUrl\");",
+									"});",
+									"",
+									"// Using ajv library: https://ajv.js.org/guide/getting-started.html",
+									"pm.test(\"Movie response matches expected JSON schema\", function () {",
+									"    var schema = {",
+									"        \"properties\": {",
+									"            \"actors\": { \"type\": \"string\" },",
+									"            \"category\": { \"type\": \"string\" },",
+									"            \"director\": { \"type\": \"string\" },",
+									"            \"genres\": { \"type\": \"string\" },",
+									"            \"id\": { \"type\": \"number\" },",
+									"            \"imdb\": { \"type\": \"string\" },",
+									"            \"language\": { \"type\": \"string\" },",
+									"            \"minutes\": { \"type\": \"number\" },",
+									"            \"rating\": { \"type\": \"number\", \"nullable\": true },",
+									"            \"stock\": { \"type\": \"number\" },",
+									"            \"title\": { \"type\": \"string\" },",
+									"            \"year\": { \"type\": \"number\" }",
+									"        }",
+									"    };",
+									"    pm.expect(filmData).to.have.jsonSchema(schema);",
+									"});",
+									"",
+									"pm.test(\"Check a value from the response headers\", () => {",
+									"  pm.expect(pm.response.headers.get('Content-Type')).to.eql('application/json');",
+									"});",
+									"",
+									"pm.test(\"Response time is less than 1 second\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);",
+									"});",
+									"",
+									"// You can pull data out of a response and use it in variables",
+									"pm.collectionVariables.set(\"imdbUrl\", filmData.imdb);",
+									"pm.collectionVariables.set(\"filmTitle\", filmData.title);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/movies/?id=964",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"movies",
+								""
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "964"
+								}
+							]
+						},
+						"description": "This endpoint retrieves information about a specific movie identified by the provided ID. The response will be in the form of a JSON schema representing the movie details."
+					},
+					"response": []
+				},
+				{
+					"name": "Moment 🕰",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Moment.js is a library which makes it super-easy ",
+									"// to create and compare dates, and perform date-based calculations.",
+									"// Documentation: https://momentjs.com/docs/",
+									"",
+									"const moment = require(\"moment\");",
+									"",
+									"// Get today's date",
+									"var today = moment();",
+									"",
+									"// Calculate tomorrow's date",
+									"var tomorrow = moment().add(1, \"day\");",
+									"",
+									"// Determine the last date of the current month",
+									"var lastOfTheMonth = moment().endOf(\"month\");",
+									"",
+									"// You can control the output display format",
+									"pm.variables.set(\"today\", today.format(\"DD-MM-YYYY\"));",
+									"pm.variables.set(\"tomorrow\", tomorrow.format(\"DD-MM-YYYY\"));",
+									"pm.variables.set(\"lastOfTheMonth\", lastOfTheMonth.format(\"DD-MM-YYYY\"));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const moment = require(\"moment\");",
+									"",
+									"var jsonData = pm.response.json();",
+									"var today = moment();",
+									"var lastOfTheMonth = moment(jsonData.data.lastOfTheMonth, \"DD-MM-YYYY\");",
+									"",
+									"// You can use Moment.js to simplify date comparisons within assertions.",
+									"// Documentation: https://momentjs.com/docs/#/query/",
+									"",
+									"pm.test(\"LastOfTheMonth is after (or the same as) today\", function () {",
+									"    pm.expect(lastOfTheMonth.isSameOrAfter(today)).to.be.true",
+									"});",
+									"",
+									"pm.test(\"LatOfTheMonth relates to current month\", function () {",
+									"    pm.expect(lastOfTheMonth.isSame(today,\"month\")).to.be.true",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"today\": \"{{today}}\",\n    \"tomorrow\": \"{{tomorrow}}\",\n    \"lastOfTheMonth\": \"{{lastOfTheMonth}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://www.postman-echo.com/post",
+							"protocol": "https",
+							"host": [
+								"www",
+								"postman-echo",
+								"com"
+							],
+							"path": [
+								"post"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Faker 🥸",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Choose a boolean value at random and store it in a variable",
+									"// (because we're going to use this in the Tests tab)",
+									"pm.variables.set(\"isAdminUser\", pm.variables.replaceIn(\"{{$randomBoolean}}\"));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Remember how we set a random boolean in the Pre-request Script?",
+									"// Here we're retrieving that boolean value (converting it back to boolean from string).",
+									"var doWeExpectAdminUser = (pm.variables.get(\"isAdminUser\") == 'true');",
+									"",
+									"// Now we check whether the returned data has the correct boolean value.",
+									"// If we randomly set it to true, we should get 'true' back.",
+									"// If we randomly set it to false, we should get 'false' back.",
+									"pm.test(\"Admin User should be set to \" + doWeExpectAdminUser, function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.data.isAdminUser).to.equal(doWeExpectAdminUser);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"{{$randomFullName}}\",\n    \"organization\": \"{{$randomCompanyName}}\",\n    \"address\": {\n        \"street\": \"{{$randomStreetAddress}}\",\n        \"city\": \"{{$randomCity}}\"\n    },\n    \"phone\": \"{{$randomPhoneNumber}}\",\n    \"isAdminUser\": {{isAdminUser}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://www.postman-echo.com/post",
+							"protocol": "https",
+							"host": [
+								"www",
+								"postman-echo",
+								"com"
+							],
+							"path": [
+								"post"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Visualizer 📈",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Templates are written in Handlebars syntax, allowing ",
+									"// dynamic data insertion and conditional formatting.",
+									"// Handlebars docs: https://handlebarsjs.com/",
+									"var template = `",
+									"<h3>Postman Movie Library</h3>",
+									" {{#each films}}",
+									"  🎬 <b>{{title}}</b> ({{year}}) - {{minutes}}mins. <i>Director: {{director}} </i>",
+									"  {{#if stock}}[Stock: {{stock}}]{{else}}<font color=red>⚠️ Out of stock</font>{{/if}}",
+									"  <br/>",
+									" {{/each}}",
+									"`;",
+									"",
+									"// Set visualizer",
+									"pm.visualizer.set(template, {",
+									"    films: pm.response.json()",
+									"});",
+									"",
+									"// Try using {{#if stock}} to just show the films which are in-stock.",
+									"// Or {{#unless stock}} to just show the films which are out of stock."
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/movies/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"movies",
+								"all"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "When we talk about 'Tests' in Postman, we are typically referring to scripted checks which are written in the **Tests** tab of a request (or at folder/collection level, if you want the tests to run against every request within).\n\nThese are often written as *assertions*, in the style \"expect SomeVariable to equal X\". The most common library for this is the [Chai Assertion Library](https://www.chaijs.com/api/), which (in conjunction with Postman's own sandbox API) allow you to perform complex checks against both request and response data, including metadata such as headers and response time.\n\nBut there are many additional libraries available which can massively simplify your day-to-day operations, and reduce the amount of custom code that you need to write:\n\n* [Moment.js](https://momentjs.com/docs/) allows you to manipulate, format and compare dates/times with ease.\n* [Dynamic variables](https://learning.postman.com/docs/writing-scripts/script-references/variables-list/) built upon the Faker library allow for test data randomization, and avoids the so-called \"pesticide paradox\" where tests which are repeatedly executed with the same inputs are less effective at uncovering problems.\n* [Postman's Visualizer](https://learning.postman.com/docs/sending-requests/visualizer/) has many uses, but for exploratory testing it's great for simplifying complex responses to extract the key data that you wish to examine.\n\nTo see some examples of what's possible in Postman, visit each of this folder's requests in turn, and look at the **Tests** tab of each request. You can also send each request, and look at the **Test Results** section of the response pane.\n\n## Additional Resources\nWe've only scratched the surface of the many different libraries that are available through Postman. Here are a few more that you might like to read about:\n\n- **[Postman Sandbox API reference](https://learning.postman.com/docs/writing-scripts/script-references/postman-sandbox-api-reference/)** - A detailed guide to the functionality offered by the `pm` and `postman ` objects.\n- **[Lodash](https://lodash.com/docs/3.10.1)** - A library of helpers which make it easier to work with arrays and objects in JavaScript.\n- **[Cheerio](https://cheerio.js.org/)** - A quick and easy library for parsing HTML so that it can be traversed in JavaScript.\n- **[xml2js](https://www.npmjs.com/package/xml2js)** - Similarly to the above, a library which will convert an XML response into a JavaScript-friendly format.",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// This test will run against every request in the folder.",
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Using the Runner",
+			"item": [
+				{
+					"name": "Simple Linear Sequence",
+					"item": [
+						{
+							"name": "User",
+							"item": [
+								{
+									"name": "Create a user",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"// set a collection variable with the token in the response",
+													"pm.collectionVariables.set('userToken', pm.response.json().token)"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"email\": \"{{$randomEmail}}\",\n    \"password\": \"password123\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/user/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												""
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Customer",
+							"item": [
+								{
+									"name": "Create a customer",
+									"event": [
+										{
+											"listen": "prerequest",
+											"script": {
+												"exec": [
+													"var uuid = require(\"uuid\");",
+													"var id = uuid.v4();",
+													"var email = `testcustomer-${id.slice(id.length - 6)}@unbreakableapi.com`",
+													"pm.collectionVariables.set('customerEmail', email);"
+												],
+												"type": "text/javascript"
+											}
+										},
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();",
+													"pm.collectionVariables.set('customerId', jsonData.id);"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"address\": \"123 Test Ln\",\n    \"city\": \"San Francisco\",\n    \"email\": \"{{customerEmail}}\",\n    \"first\": \"test\",\n    \"last\": \"customer\",\n    \"phone\": \"123-456-7890\",\n    \"state\": \"CA\",\n    \"zip\": \"12345\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/customers/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"customers",
+												""
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Retrieve customer",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Retrieved customer has correct email address\", function () {",
+													"    var jsonData = pm.response.json();",
+													"    pm.expect(jsonData[0].email).to.eql(pm.collectionVariables.get(\"customerEmail\"));",
+													"});"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/customers/?id={{customerId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"customers",
+												""
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{customerId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Movie",
+							"item": [
+								{
+									"name": "Create a movie",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();",
+													"pm.collectionVariables.set('movieId', jsonData.id);"
+												],
+												"type": "text/javascript"
+											}
+										},
+										{
+											"listen": "prerequest",
+											"script": {
+												"exec": [
+													"var filmName = _.startCase(pm.variables.replaceIn('{{$randomBs}}'))",
+													"",
+													"pm.collectionVariables.set('filmTitle', filmName);"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"actors\": \"Joyce Lin\",\n    \"genres\": \"Action, Adventure, Sci-Fi\",\n    \"director\": \"Neil Studd\",\n    \"imdb\": \"https://www.imdb.com/title/tt0088000/\",\n    \"language\": \"English\",\n    \"minutes\": \"120\",\n    \"title\": \"{{filmTitle}}\",\n    \"year\": \"2021\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/movies/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"movies",
+												""
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Get movie",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Retrieved movie has correct title\", function () {",
+													"    var jsonData = pm.response.json();",
+													"    pm.expect(jsonData[0].title).to.eql(pm.collectionVariables.get(\"filmTitle\"));",
+													"});"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/movies/?id={{movieId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"movies",
+												""
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{movieId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Inventory",
+							"item": [
+								{
+									"name": "Add item to inventory",
+									"event": [
+										{
+											"listen": "prerequest",
+											"script": {
+												"exec": [
+													"var upc = Math.floor(Math.random() * 900000000000) + 100000000000;",
+													"pm.collectionVariables.set('upc', upc);"
+												],
+												"type": "text/javascript"
+											}
+										},
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();",
+													"pm.collectionVariables.set('inventoryId', jsonData.id);"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"movie_id\": \"{{movieId}}\",\n    \"upc\": \"{{upc}}\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/inventory/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"inventory",
+												""
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Check item in inventory",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Retrieved inventory item has correct title\", function () {",
+													"    var jsonData = pm.response.json();",
+													"    pm.expect(jsonData[0].title).to.eql(pm.collectionVariables.get(\"filmTitle\"));",
+													"});"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/inventory/?id={{inventoryId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"inventory",
+												""
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{inventoryId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Rent a Movie",
+							"item": [
+								{
+									"name": "Create Rental",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();",
+													"pm.collectionVariables.set('rentalId', jsonData.id);"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"customer_id\": \"{{customerId}}\",\n    \"inventory_ids\": \"{{inventoryId}}\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/rentals/rent",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"rentals",
+												"rent"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Retrieve Rental",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"var jsonData = pm.response.json();",
+													"",
+													"pm.test(\"Retrieved rental has correct title\", function () {",
+													"    pm.expect(jsonData[0].titles).to.eql(pm.collectionVariables.get(\"filmTitle\"));",
+													"});",
+													"",
+													"pm.test(\"Rental is assigned to the correct customer\", function () {",
+													"    pm.expect(jsonData[0].customer_id).to.eql(pm.collectionVariables.get(\"customerId\"));",
+													"});",
+													"",
+													"pm.test(\"Rental has not been returned\", function () {",
+													"    pm.expect(jsonData[0].returned_on).to.be.null;",
+													"});"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/rentals/current?id={{rentalId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"rentals",
+												"current"
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{rentalId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Return Rental",
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "POST",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/rentals/return?id={{rentalId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"rentals",
+												"return"
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{rentalId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "Confirm rental is closed",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													"pm.test(\"Response does not contain rental data\", function () {",
+													"    var jsonData = pm.response.json();",
+													"    pm.expect(jsonData).to.be.empty;",
+													"});"
+												],
+												"type": "text/javascript"
+											}
+										}
+									],
+									"request": {
+										"auth": {
+											"type": "bearer",
+											"bearer": [
+												{
+													"key": "token",
+													"value": "{{userToken}}",
+													"type": "string"
+												}
+											]
+										},
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/rentals/current?id={{rentalId}}",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"rentals",
+												"current"
+											],
+											"query": [
+												{
+													"key": "id",
+													"value": "{{rentalId}}"
+												}
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						}
+					],
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									""
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Non-Linear Execution",
+					"item": [
+						{
+							"name": "Initialize Data",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var jsonData = pm.response.json();",
+											"",
+											"// Lodash: \"filter\" function takes a list and filters it to just include items with the specified parameters",
+											"var filmsFrom1999 = _.filter(jsonData, {year: 1999, rating: 4});",
+											"",
+											"pm.globals.set(\"filmList\", JSON.stringify(filmsFrom1999));"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/movies/all",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"movies",
+										"all"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Check IMDB link",
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"// Load array of remaining films from variable",
+											"var remainingFilmsToCheck = JSON.parse(pm.globals.get(\"filmList\"));",
+											"",
+											"var thisFilm = remainingFilmsToCheck.pop();",
+											"pm.variables.set(\"thisFilmUrl\", thisFilm.imdb);",
+											"pm.variables.set(\"thisFilmName\", thisFilm.title);",
+											"",
+											"// Update the global list of remaining films",
+											"pm.globals.set(\"filmList\", JSON.stringify(remainingFilmsToCheck));"
+										],
+										"type": "text/javascript"
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var expectedFilmName = pm.variables.get(\"thisFilmName\");",
+											"",
+											"pm.test(\"IMDB page loaded for \" + expectedFilmName, function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test(\"Film title should be \" + expectedFilmName, function () {",
+											"    // Cheerio converts HTML response into parseable format",
+											"    var html = cheerio(responseBody);",
+											"    var actualFilmName = html.find(\"h1\").text();",
+											"    pm.expect(actualFilmName).to.equal(expectedFilmName);",
+											"});",
+											"",
+											"// Decide whether to continue execution, based on number of remaining films in global variable",
+											"var remainingFilmsToCheck = JSON.parse(pm.globals.get(\"filmList\"));",
+											"if(remainingFilmsToCheck.length > 0) {",
+											"    // Set the name of the next request to be run.",
+											"    // In our case, we want to run this same request again.",
+											"    postman.setNextRequest(\"Check IMDB link\");",
+											"} else {",
+											"    // Setting to null tells the runner \"Don't run any more requests\".",
+											"    postman.setNextRequest(null);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{thisFilmUrl}}",
+									"host": [
+										"{{thisFilmUrl}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Iterating over a data file",
+					"item": [
+						{
+							"name": "Get movie",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var expectedTitle = pm.iterationData.get(\"title\");",
+											"var expectedUrl = pm.iterationData.get(\"imdbUrl\");",
+											"var expectedYear = parseInt(pm.iterationData.get(\"year\"));",
+											"",
+											"var jsonData = pm.response.json();",
+											"",
+											"pm.test(\"Status code is 200\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test(\"Retrieved movie has correct title - \" + expectedTitle, function () {",
+											"    pm.expect(jsonData[0].title).to.eql(expectedTitle);",
+											"});",
+											"",
+											"pm.test(\"Retrieved movie has correct IMDB link\", function () {",
+											"    pm.expect(jsonData[0].imdb).to.eql(expectedUrl);",
+											"});",
+											"",
+											"pm.test(\"Retrieved movie has correct year\", function () {",
+											"    pm.expect(jsonData[0].year).to.eql(expectedYear);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/movies/?id={{id}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"movies",
+										""
+									],
+									"query": [
+										{
+											"key": "id",
+											"value": "{{id}}"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					],
+					"description": "For this example, we will utilize a CSV data file to drive our tests. [Download the file by clicking here.](https://postman-web-property-assets.s3.amazonaws.com/common-share/SpaceCamp_ContinuousQuality_Movies.csv)\n\nIf you are unable to access this file, you can recreate it for yourself by copying the below text, and saving it into a file such as `films.csv`:\n\n```\nid,title,year,imdbUrl\n918,Central Intelligence,2016,https://www.imdb.com/title/tt1489889/\n600,Doom,2005,https://www.imdb.com/title/tt0419706/\n441,Get Smart,2008,https://www.imdb.com/title/tt0425061/\n306,Hercules,2014,https://www.imdb.com/title/tt1267297/\n1794,Pain & Gain,2013,https://www.imdb.com/title/tt1980209/\n286,The Other Guys,2010,https://www.imdb.com/title/tt1386588/\n720,The Scorpion King,2002,https://www.imdb.com/title/tt0277296/\n814,Walking Tall,2004,https://www.imdb.com/title/tt0351977/\n```\n\nOnce you have saved or created the file, click the \"Run\" button in this folder, and in the Runner options, browse to the file via the \"Select File\" dialog. \n\nOnce you have successfully selected the file, you can click \"Preview\" to confirm how Postman is intending to interpret your data."
+				}
+			],
+			"description": "Often when testing a scenario, you'll want to run multiple requests consecutively. For example, you might send a `POST` request to submit some data, and then you want to use a `GET` request to check that the data can be retrieved. This is where Postman's Runner comes in handy, allowing you to chain together requests in an automated fashion.\n\nThere are many ways to launch the Runner, depending upon how you want to interact with it. One way is to click the 'Runner' button in the bottom-right of the UI, and then drag-and-drop the collection or folder that you wish to execute.\n\nIn this folder, we are demonstrating three different methods of running a folder of requests:\n\n* **Simple Linear Sequence** - In this folder, every request in every subfolder will be executed consecutively. This type of structure is very useful for testing an end-to-end scenario or workflow.\n* **Non-Linear Execution** - This folder utilizes Postman's `setNextRequest` command to repeatedly run the second request multiple times until all scenarios have been run.\n* **Iterating over a data file** - You can perform data-driven testing by passing a JSON or CSV file; each record is treated as a new iteration. The documentation for this folder contains more information about the data which we are using in this example.\n\n## Additional Resources\nMore detailed documentation about the functionality of the Runner can be found in the following documentation:\n- **[Running Collections](https://learning.postman.com/docs/running-collections/intro-to-collection-runs/)**"
+		},
+		{
+			"name": "3. Automating with Monitors",
+			"item": [],
+			"description": "Having tests which are executed whenever you run requests is great, but these will only alert you to test failures when you choose to run them. One way to get faster notification of changes/failures is to take advantage of Postman's [Monitors](https://learning.postman.com/docs/designing-and-developing-your-api/monitoring-your-api/intro-monitors/). These are run automatically at a scheduled interval, and can notify you via email notifications, or other plugins such as Slack or PagerDuty, if new failures are detected.\n\nNote that while monitors can be run on both free and paid plans, there are monthly usage limits for all tiers; more information can be found in the documentation linked above.\n\nBecause a monitor runs against all of the requests within a collection, for this exercise we'll duplicate an existing folder into a new collection:\n\n1. Create a new collection in your workspace, called \"Monitoring Demo\".\n2. Locate the **Simple Linear Sequence** folder in the \"Using the Runner\" folder, and select \"Duplicate\" from the context menu.\n3. Select the duplicated folder (it will be called \"Simple Linear Sequence Copy\") and drag it into your \"Monitoring Demo\" collection.\n\nNow you can go to the Monitors tab in the left sidebar, and set up a monitor for your \"Monitoring Demo\" collection.\n\nOnce you're finished with this exercise, you may wish to pause the monitor so that it is not continuing to use your monthly allowance. You can perform an ad-hoc execution of a monitor at any time.\n\n## Additional Resources\n\n- **[Monitoring FAQs](https://learning.postman.com/docs/designing-and-developing-your-api/monitoring-your-api/faqs-monitors/)**"
+		},
+		{
+			"name": "4. CI integration with Newman",
+			"item": [],
+			"description": "In this exercise, we'll build upon the work from the \"Automating with Monitors\" section, so ensure that you've completed that exercise beforehand.\n\n[Newman](https://github.com/postmanlabs/newman) is the highly configurable command-line runner which allows you to extend the power of Postman's testing interface, allowing you to integrate execution into your continuous integration servers and build systems.\n\n_Before completing this exercise, you will need to install Node.js and Newman; see the [Getting Started guide](https://learning.postman.com/docs/running-collections/using-newman-cli/command-line-integration-with-newman/#getting-started) for more information._\n\nOnce you've set up these prerequisites, it's incredibly simple to perform your first command-line run:\n\n1. Export the collection that you wish to run. We'll use the \"Monitoring Test\" collection from the previous exercise. Open the context menu for the collection, and select Export.\n2. Save in the recommended format, and give it the filename `mycollection.json`.\n3. To run from the command line, browse to the folder where you saved your JSON file, and type the following: `newman run mycollection.json`\n4. The results of the tests will be output into the console.\n\nThere are many useful advanced features of Newman which you might want to utilize, depending upon your CI setup:\n\n* You can utilize customer reporters to output the results of your Newman tests into a more readable format. \n* You can export environment variables from Postman, allowing you to target test runs against multiple environments using a single collection JSON file.\n* You can specify an iteration data file (similar to in our Collection Runner example) to manage and maintain your test data without requiring any further Postman modifications.\n* You can opt to halt the tests immediately as soon as any failure is encountered, if you want faster feedback on large test suites.\n\nMore details on these configuration options can be found within the documentation below.\n\n## Additional Resources\n\n- **[Running collections on the command line with Newman](https://learning.postman.com/docs/running-collections/using-newman-cli/command-line-integration-with-newman/)**"
+		},
+		{
+			"name": "5. Snapshot Testing with Mock Servers",
+			"item": [],
+			"description": "Sometimes when we're regression testing an endpoint's response, we don't want to write dozens of assertions to validate the values that are returned. Instead, we'd prefer to check that the response is the same as the last time that we asked (or at least that the structure is syntactically identical).\n\nOne way to achieve this is to take advantage of the [Mock Servers](https://learning.postman.com/docs/designing-and-developing-your-api/mocking-data/setting-up-mock/) feature in Postman. Typically, the purpose of a mock server during API development is to simulate the request flow before the production API has been constructed, by asking Postman's mock server to return a specific example response in a given scenario. But as testers, we can save real responses as examples, and write tests to compare future responses to these benchmarked examples.\n\nTo see this in action, you can fork the [Snapshot testing using Postman](https://www.postman.com/postman/workspace/70c7199b-6aee-49a6-a90f-025ad614f294/collection/1559645-f8f51fd3-13eb-4049-8603-9e8f7b787fbe) collection into your own workspace, using the button below, and follow the documentation within.\n\n[![Run in Postman](https://run.pstmn.io/button.svg)](https://god.gw.postman.com/run-collection/1559645-f8f51fd3-13eb-4049-8603-9e8f7b787fbe?action=collection%2Ffork&collection-url=entityId%3D1559645-f8f51fd3-13eb-4049-8603-9e8f7b787fbe%26entityType%3Dcollection%26workspaceId%3D70c7199b-6aee-49a6-a90f-025ad614f294)"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://www.unbreakableapi.com"
+		},
+		{
+			"key": "imdbUrl",
+			"value": ""
+		},
+		{
+			"key": "filmTitle",
+			"value": ""
+		},
+		{
+			"key": "userToken",
+			"value": ""
+		},
+		{
+			"key": "customerEmail",
+			"value": ""
+		},
+		{
+			"key": "customerId",
+			"value": ""
+		},
+		{
+			"key": "movieId",
+			"value": ""
+		},
+		{
+			"key": "upc",
+			"value": ""
+		},
+		{
+			"key": "inventoryId",
+			"value": ""
+		},
+		{
+			"key": "rentalId",
+			"value": ""
+		}
+	]
+}
