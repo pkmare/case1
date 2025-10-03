@@ -25,7 +25,7 @@ public class CurlExecutor {
 
         try {
             ProcessBuilder processBuilder = new ProcessBuilder(curlCommand.split(" "));
-            //ProcessBuilder processBuilder = new ProcessBuilder();
+
             processBuilder.directory(new File("C:/Projects"));
             processBuilder.redirectErrorStream(true);
             Process process = processBuilder.start();

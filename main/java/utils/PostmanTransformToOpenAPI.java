@@ -20,7 +20,7 @@ public class PostmanTransformToOpenAPI {
         // Prefer env var so you don't hardcode secrets
         String apiKey = System.getenv().getOrDefault(
                 "POSTMAN_API_KEY",
-                "PMAK-68dc329d1604ba0001b073ca-93e067dbc228f70b08eae62c87448b6a25" // fallback if you insist
+                "" // fallback if you insist
         );
 
         HttpClient client = HttpClient.newHttpClient();

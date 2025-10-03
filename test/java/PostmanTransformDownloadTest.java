@@ -20,7 +20,7 @@ class PostmanTransformDownloadTest {
     void download_and_write_openapi() throws Exception {
         String apiKey = System.getenv().getOrDefault(
                 "POSTMAN_API_KEY",
-                "PMAK-68dc329d1604ba0001b073ca-93e067dbc228f70b08eae62c87448b6a25"
+                ""
         );
 
         String body =
